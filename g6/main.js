@@ -112,36 +112,41 @@ function fx(n, d) {
     case 'gblk': if (mine) say('ლიდერი დაცული იყო, სქილი დაგიბრუნდა'); break;
     case 'gwait': sound.play('no'); say(d.lead ? 'შენ ლიდერობ, გლობალური პირველს ვერ იყენებს' : 'ლიდერი ჯერ დაცულია'); break;
     case 'notgt': sound.play('no'); say('ახლოს არავინაა'); break; case 'gready': sound.play('gready'); break;
-    case 'fin': if (mine) { sound.play('fin'); sim.ranks(); $('big').style.fontSize = ''; text($('big'), sim.my.rank === 1 ? 'გაიმარჯვე!' : 'მე-' + sim.my.rank + ' ადგილი'); } else say(`${c.name} ფინიშზეა`); break;
+    case 'fin': if (mine) { sound.play('fin'); sim.ranks(); $('big').style.fontSize = ''; text($('big'), sim.my.rank === 1 ? 'გაიმარჯვე!' : 'მე-' + sim.my.rank + ' ადგილი'); } else say(`${c.name} ფინიშზეა`);
+      if (m && !m.fin && sim.cars.length > 1 && sim.cars.filter(o => !o.fin).length <= 1) { sim.ended = true; $('big').style.fontSize = '46px'; text($('big'), 'რბოლა დასრულდა'); } break;
   }
 }
 let icons = {};
 function act(id, ico, name, pct, rdy, off) { const b = $(id), k = ico+name; if (icons[id] !== k) { icons[id] = k; b.querySelector('span').innerHTML = ICON[ico]; text(b.querySelector('em'), name); } b.style.setProperty('--p', Math.round(pct*100)); b.classList.toggle('rdy', rdy); b.classList.toggle('off', !!off); }
 function hud(t, dt) {
   const c = sim.my, now = performance.now(); while (feed.length && feed[0].at < now) feed.shift().d.remove();
-  if (t < 0) { const n = Math.ceil(-t); if (n <= 3 && n !== lastBeep) { lastBeep = n; $('big').style.fontSize = ''; text($('big'), n); sound.play('beep'); } } else if (lastBeep !== 0) { lastBeep = 0; text($('big'), 'წავედით!'); sound.play('go'); } else if (t > 1.1 && !(c && c.fin)) text($('big'), '');
+  if (t < 0) { const n = Math.ceil(-t); if (n <= 3 && n !== lastBeep) { lastBeep = n; $('big').style.fontSize = ''; text($('big'), n); sound.play('beep'); } } else if (lastBeep !== 0) { lastBeep = 0; text($('big'), 'წავედით!'); sound.play('go'); } else if (t > 1.1 && !(c && c.fin) && !sim.ended) text($('big'), '');
   if (t > 7) $('tip').hidden = true;
   if (!c) { text($('place'), ''); text($('lap'), 'უყურებ. შემდეგ რბოლაში შენც ხარ.'); return map(); }
   const pl = $('place'); if (pl.dataset.v !== c.rank + '') { pl.dataset.v = c.rank; pl.replaceChildren(String(c.rank), el('small', ' / ' + sim.cars.length)); }
   text($('lap'), c.fin ? 'ფინიში' : 'წრე ' + Math.min(LAPS, Math.max(1, Math.floor(c.prog/sim.T.N)+1)) + ' / ' + LAPS);
   const n = tier(c.charge), nx = TIERS[Math.min(n, 2)][0], pv = n ? TIERS[n-1][0] : 0, bd = $('bd'); bd.style.setProperty('--p', c.drift ? n > 2 ? 100 : Math.round((c.charge-pv)/(nx-pv)*100) : 0); if (bd.dataset.n !== (c.drift ? n : 0) + '') { bd.dataset.n = c.drift ? n : 0; bd.style.setProperty('--f', c.drift && n ? ['','#1590c4','#d9601a','#d12f98'][n] : ''); if (!(c.drift && n)) bd.style.removeProperty('--f'); }
   const bits = (c.code&1)+(c.code>>1&1)+(c.code>>2&1), sx = c.path ? 'საიდუმლო გზა' : c.pass ? 'საშვი გაქვს' : bits ? 'კოდი ' + bits + '/3' : ''; $('sec').hidden = !sx; text($('sec'), sx);
+  $('bi').style.setProperty('--c', { coffee: '#a8602c', ext: '#e5372b', stap: '#5a6b7f', ban: '#e0a800', fold: '#2b6fe5' }[c.item] || '#2fae62');
   act('bi', c.item || 'none', c.roll > 0 ? '…' : c.item ? ITEMS[c.item] : 'ნივთი', c.item ? 1 : 0, !!c.item, !c.item);
   act('bs', 'sk'+c.char, CHARS[c.char].skill, 1-c.cd/CHARS[c.char].cd, c.cd <= 0);
   const L = sim.leader(), prot = L && L !== c && L.gImm > 0; act('bg', c.gm >= 1 ? c.gk : c.rank === 1 ? 'lock' : 'boss', c.gm >= 1 ? GLOBALS[c.gk].name : 'გლობალური', c.gm, c.gm >= 1 && L !== c && !prot, c.gm < 1 || L === c || prot);
   $('zoom').classList.toggle('on', c.zoom > 0); $('call').classList.toggle('on', c.boss > 0); const w = $('warn'); w.classList.toggle('on', !!c.pend); if (c.pend) text(w, GLOBALS[c.pend.w].name + '! ' + (c.item === 'fold' ? 'ჩართე საქაღალდე!' : 'ფარი გჭირდება!'));
+  const sp = $('spd'), fast = c.boost > 0 || c.ext > 0 || c.dash > 0; sp.style.opacity = fast ? .55 : 0; if (fast) sp.style.transform = `rotate(${Math.random()*360}deg)`;
+  pl.style.color = ['#ffd23f','#eaf1f7','#ffab6b','#ffffff'][c.rank-1] || '#fff';
   const v = $('vig'), col = c.pend ? '#e5372b' : c.rev > 0 ? '#2fd08a' : c.boost > 0 || c.ext > 0 ? '#ffd93b' : ''; if (col) v.style.boxShadow = `inset 0 0 46px 2px ${col}`; v.style.opacity = col ? (c.pend ? .95 : .6) : 0;
   sound.speed(c.stun > 0 ? 4 : Math.hypot(c.vx, c.vz)); map();
 }
 function map() {
   const cv = $('map'), g = cv.getContext('2d'), T = sim.T; if (!T.mm) { let a=1e9,b=-1e9,c=1e9,d=-1e9; for (const s of T.S) { a=Math.min(a,s.x); b=Math.max(b,s.x); c=Math.min(c,s.z); d=Math.max(d,s.z); } const k = Math.min(196/(b-a),156/(d-c)); T.mm = { k, x: 110-(a+b)/2*k, z: 90-(c+d)/2*k }; }
-  const { k, x, z } = T.mm; g.clearRect(0,0,220,180); g.lineJoin = 'round'; g.beginPath(); T.S.forEach((s,i) => i%3 || g[i ? 'lineTo' : 'moveTo'](s.x*k+x, s.z*k+z)); g.closePath(); g.lineWidth = 13; g.strokeStyle = 'rgba(20,26,36,.7)'; g.stroke(); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke();
-  for (const c of [...sim.cars].sort((a,b) => (a.cid === me.id)-(b.cid === me.id))) { g.beginPath(); g.arc(c.x*k+x, c.z*k+z, c.cid === me.id ? 9 : 7, 0, 7); g.fillStyle = SLOT[c.col]; g.fill(); g.lineWidth = c.cid === me.id ? 4 : 2; g.strokeStyle = c.cid === me.id ? '#1d2430' : '#fff'; g.stroke(); }
+  const { k, x, z } = T.mm; g.clearRect(0,0,220,180); g.lineJoin = 'round'; g.beginPath(); T.S.forEach((s,i) => i%3 || g[i ? 'lineTo' : 'moveTo'](s.x*k+x, s.z*k+z)); g.closePath(); g.lineWidth = 19; g.strokeStyle = 'rgba(22,26,43,.85)'; g.stroke(); g.lineWidth = 10; g.strokeStyle = '#fff'; g.stroke();
+  for (const c of [...sim.cars].sort((a,b) => (a.cid === me.id)-(b.cid === me.id))) { g.beginPath(); g.arc(c.x*k+x, c.z*k+z, c.cid === me.id ? 12 : 9, 0, 7); g.fillStyle = SLOT[c.col]; g.fill(); g.lineWidth = c.cid === me.id ? 5 : 3; g.strokeStyle = c.cid === me.id ? '#161a2b' : '#fff'; g.stroke(); }
 }
 function hostWatch(t) {                         // host: replace drivers who dropped out, close the race
   for (const c of sim.cars) if (!c.mine && !c.fin && t > 1 && (c.bot || !net.alive(c.cid, 5000))) { c.mine = c.bot = true; if (!String(c.cid).startsWith('bot')) c.away = true; c.along = 0; c.prog = Math.round(c.prog); }
   const hum = sim.cars.filter(c => !c.bot), f = sim.cars.filter(c => c.fin && !c.bot); if (f.length && !firstFin) firstFin = t;
-  if (!doneT && ((hum.length && hum.every(c => c.fin)) || (firstFin && t > firstFin+40) || (!hum.length && sim.cars.some(c => c.fin)))) doneT = t+2.6;
+  const left = sim.cars.filter(c => !c.fin).length;   // nobody waits for the last one
+  if (!doneT && ((sim.cars.length > 1 && left <= 1) || (hum.length && hum.every(c => c.fin)) || (firstFin && t > firstFin+40) || (!hum.length && sim.cars.some(c => c.fin)))) doneT = t+2.6;
   if (doneT && t > doneT && room.st.phase === 'race') {
     const o = sim.ranks().map(c => ({ id: c.cid, name: c.name, slot: c.col, t: c.fin || (c.bot && !c.away ? Math.round((t+(LAPS*sim.T.N-c.prog)*sim.T.ds/18.5)*10)/10 : 0), bot: c.bot && !c.away ? 1 : 0 })); room.finish(o);
   }
