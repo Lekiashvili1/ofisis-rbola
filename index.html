@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="ka"><head><meta charset="utf-8"><title>ოფისის რბოლა</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ოფისის რბოლა">
+<link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#1f7d83;color:#fff;font:700 20px sans-serif;text-align:center}</style></head>
+<body><p id="t">იტვირთება…</p><script>
+// Opens the newest version. Every version has its own folder, so old cached files never mix with new ones.
+fetch('latest.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
+  const v = parseInt(t, 10); if (!(v > 0)) throw 0; location.replace('g' + v + '/index.html' + location.search);
+}).catch(() => { document.getElementById('t').textContent = 'კავშირი ვერ დამყარდა. შეამოწმე ინტერნეტი და თავიდან გახსენი.'; });
+</script></body></html>

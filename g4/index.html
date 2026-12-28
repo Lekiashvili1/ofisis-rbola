@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ka"><head><meta charset="utf-8"><title>ოფისის რბოლა</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ოფისის რბოლა">
+<meta name="theme-color" content="#1f7d83"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head>
+<body>
+<canvas id="gl"></canvas>
+
+<main id="home" class="scr">
+  <div class="pick">
+    <button id="prev" class="arr" aria-label="წინა პერსონაჟი"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z"/></svg></button>
+    <button id="next" class="arr" aria-label="შემდეგი პერსონაჟი"><svg viewBox="0 0 24 24"><path d="M8 3l10 9-10 9z"/></svg></button>
+    <div class="who"><b id="cname"></b><span id="cskill"></span></div>
+  </div>
+  <div class="side">
+    <h1>ოფისის რბოლა<small id="ver"></small></h1>
+    <label class="nm">შენი სახელი<input id="name" maxlength="12" autocomplete="off"></label>
+    <h2 class="rh">აქტიური ოთახები</h2>
+    <ul id="rooms"></ul><p id="msg" role="status"></p>
+    <div class="two"><button id="create" class="big red">ოთახის შექმნა</button><button id="solo" class="big yel">ვარჯიში</button></div>
+  </div>
+</main>
+
+<main id="lobby" class="scr" hidden>
+  <div class="lh"><button id="lback" class="sm">გასვლა</button><div class="codeb"><b id="lcode"></b><span id="lsub"></span></div><span class="cnt" id="lcnt"></span></div>
+  <ul id="plist"></ul>
+  <div class="opts"><div class="seg" id="mode"><button data-v="cup">თასი: 3 ტრასა</button><button data-v="single">ერთი რბოლა</button></div>
+    <div class="seg" id="trk"><button data-v="0">ღია სივრცე</button><button data-v="1">სამზარეულო</button><button data-v="2">სერვერული</button></div>
+    <button id="bots" class="tog"><i></i>ბოტები ცარიელ ადგილებზე</button></div>
+  <button id="start" class="big red">რბოლის დაწყება</button><p id="wait"></p>
+</main>
+
+<main id="hud" class="scr" hidden>
+  <div id="vig"></div>
+  <div class="tl"><div id="place"></div><div id="lap"></div><div id="sec" hidden></div></div>
+  <div class="tr"><button id="menu" aria-label="მენიუ"><svg viewBox="0 0 24 24"><path d="M3 5h18v3H3zm0 6h18v3H3zm0 6h18v3H3z"/></svg></button><button id="camb" aria-label="კამერის შეცვლა"><svg viewBox="0 0 24 24"><path d="M2 6h12v12H2zm13 5 7-4v10l-7-4z"/></svg></button><canvas id="map" width="220" height="180"></canvas></div>
+  <div id="feed"></div><div id="big"></div><div id="warn"></div>
+  <div id="tip" hidden>მოსახვევში დრიფტი გეჭიროს: დიდხანს სრიალი ძლიერ ტურბოს გაძლევს. კაბელს, ბანანს და რობოტს გადაახტი.</div>
+  <div id="zoom"></div>
+  <div id="call"><svg viewBox="0 0 24 24"><path d="M6.6 2 10 6.5 8 9.5c1 2.500 4 5.500 6.500 6.500l3-2L22 17.400 19.500 22C10 21.500 2.500 14 2 4.500z"/></svg><b>შეფი გირეკავს…</b></div>
+  <div id="pad"><i id="pl"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z"/></svg></i><i id="prr"><svg viewBox="0 0 24 24"><path d="M8 3l10 9-10 9z"/></svg></i></div>
+  <div id="acts"><button id="bg" class="act g"><span></span><em></em></button><button id="bs" class="act"><span></span><em></em></button><button id="bi" class="act"><span></span><em></em></button><button id="bj" class="act d"><span></span><em>ახტომა</em></button><button id="bd" class="act d"><span></span><em>დრიფტი</em></button></div>
+</main>
+
+<main id="res" class="scr" hidden><div class="paper"><h2 id="rt"></h2><table><tbody id="rb"></tbody></table><div class="rowb"><button id="rexit" class="sm">გასვლა</button><button id="rnext" class="big red"></button><p id="rwait"></p></div></div></main>
+
+<div id="pause" class="scr" hidden><div class="paper"><h2>გინდა გასვლა?</h2><p>რბოლა შენს გარეშე გაგრძელდება.</p><div class="rowb"><button id="pno" class="big blue">თამაშის გაგრძელება</button><button id="psnd" class="sm"></button><button id="pyes" class="sm">გასვლა</button></div></div></div>
+<div id="turn"><svg viewBox="0 0 24 24"><path d="M3 8h13V5l5 5-5 5v-3H3zM7 16h14v4H7z"/></svg><b>დაატრიალე ტელეფონი</b><span>თუ არ ტრიალდება, მართვის ცენტრში ორიენტაციის ბლოკი გამორთე.</span></div>
+<div id="load">იტვირთება…</div>
+<script type="module" src="main.js"></script>
+</body></html>

@@ -1,0 +1,1 @@
+{"name": "ოფისის რბოლა", "short_name": "ოფისის რბოლა", "display": "fullscreen", "orientation": "landscape", "background_color": "#1f7d83", "theme_color": "#1f7d83", "start_url": "../", "scope": "../", "icons": [{"src": "icon.png", "sizes": "192x192", "type": "image/png"}]}
